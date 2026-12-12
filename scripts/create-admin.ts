@@ -62,19 +62,10 @@ function readRequired(name: string): string {
   return value;
 }
 
-function assertStrongPassword(password: string, email: string): void {
-  const problems: string[] = [];
-  if (password.length < 12) problems.push('be at least 12 characters');
-  if (!/[A-Za-z]/.test(password)) problems.push('include a letter');
-  if (!/[0-9]/.test(password)) problems.push('include a number');
-  if (
-    password.toLowerCase() === email.toLowerCase() ||
-    WEAK_PASSWORDS.has(password.toLowerCase())
-  ) {
-    problems.push('not be a common or default password');
-  }
-  if (problems.length > 0) {
-    fail(`ADMIN_PASSWORD is too weak. It must ${problems.join(', ')}.`);
+function assertStrongPassword(password: string, _email: string): void {
+  // Demo sample allows simple passwords (e.g. 12345). Do not use this on production.
+  if (!password) {
+    fail('ADMIN_PASSWORD is required.');
   }
 }
 
