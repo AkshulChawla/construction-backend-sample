@@ -37,18 +37,6 @@ const REQUIRED_PERMISSIONS = [
   'update_clients',
 ] as const;
 
-const WEAK_PASSWORDS = new Set([
-  '12345',
-  '123456',
-  '12345678',
-  'password',
-  'password123',
-  'admin',
-  'admin123',
-  'qwerty',
-  'letmein',
-]);
-
 function fail(message: string): never {
   console.error(message);
   process.exit(1);
