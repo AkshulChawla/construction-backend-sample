@@ -22,6 +22,7 @@ app.use(cors({
     'https://www.grinfosolutions.com',
     'https://panel.grinfosolutions.com',
     'https://app.grinfosolutions.com',
+    'https://construction-frontend-sample.amplify.app',
   ],
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
   credentials: true, // allow cookies/auth headers if needed
