@@ -7,7 +7,7 @@ node_modules
 /src/generated/prisma
 dist
 .git
-*.lock
 uploads
 settings.json
-*-lock.json
+# Keep yarn.lock ignored if present; package-lock.json is tracked for npm ci
+yarn.lock
