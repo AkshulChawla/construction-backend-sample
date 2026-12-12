@@ -51,6 +51,9 @@ async function main() {
       { name: 'update_units' },
       { name: 'delete_units' },
       { name: 'manage_vendors' },
+      { name: 'create_clients' },
+      { name: 'view_clients' },
+      { name: 'update_clients' },
     ],
     skipDuplicates: true,
   });

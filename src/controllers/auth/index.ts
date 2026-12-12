@@ -179,6 +179,60 @@ export const changeAdminPassword = async (req: AuthRequest, res: Response) => {
   }
 };
 
+// Admin sets another user's password. Does not require the target user's current password.
+export const changeUserPassword = async (req: AuthRequest, res: Response) => {
+  try {
+    if (req.role !== 'admin') {
+      return error(res, 'Only admin can change a user password', 403);
+    }
+
+    const { userId, newPassword } = req.body;
+
+    if (!userId || !newPassword) {
+      return error(res, 'User ID and new password are required', 400);
+    }
+
+    if (userId === req.userId) {
+      return error(res, 'Use change-admin-password to update your own password', 400);
+    }
+
+    if (newPassword.length < 6) {
+      return error(res, 'New password must be at least 6 characters', 400);
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { Auth: true },
+    });
+
+    if (!user) {
+      return error(res, 'User not found', 404);
+    }
+
+    if (!user.Auth) {
+      return error(res, 'Auth record not found for this user', 404);
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await prisma.auth.update({
+      where: { userId },
+      data: { password: hashedPassword },
+    });
+
+    logger.info(`User password changed by admin ${req.userId} for user ${userId}`);
+
+    return success(res, 'User password changed successfully', {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    });
+  } catch (err) {
+    logger.error(err);
+    return error(res, 'Failed to change user password', 500);
+  }
+};
+
 export const me = async (req: AuthRequest, res: Response) => {
   try {
     

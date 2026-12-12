@@ -37,10 +37,11 @@ export const openApiSpec = {
     title: 'KGN Construction Management API',
     version: '1.0.0',
     description:
-      'API documentation for the KGN Construction Group backend. Most endpoints require a JWT Bearer token obtained from `/v1/api/auth/login`.',
+      'Interactive docs for every KGN Construction Group endpoint. Open Swagger UI at `/api-docs` (raw spec at `/api-docs.json`). Authorize with a JWT from `POST /v1/api/auth/login`.',
   },
   servers: [
     { url: 'http://localhost:3000', description: 'Local development' },
+    { url: 'https://api.grinfosolutions.com', description: 'Demo (GR Info Solutions)' },
     { url: 'https://api.constructiongroupofcompanies.com', description: 'Production' },
   ],
   tags: [
@@ -62,6 +63,7 @@ export const openApiSpec = {
     { name: 'Units' },
     { name: 'Dashboard' },
     { name: 'Attendance' },
+    { name: 'Clients' },
   ],
   components: {
     securitySchemes: {
@@ -113,6 +115,14 @@ export const openApiSpec = {
           newPassword: { type: 'string' },
         },
       },
+      ChangeUserPasswordRequest: {
+        type: 'object',
+        required: ['userId', 'newPassword'],
+        properties: {
+          userId: { type: 'string' },
+          newPassword: { type: 'string' },
+        },
+      },
       CreateProjectRequest: {
         type: 'object',
         required: ['name', 'description', 'startDate', 'endDate', 'budget', 'location'],
@@ -123,8 +133,28 @@ export const openApiSpec = {
           endDate: { type: 'string', format: 'date-time' },
           managerId: { type: 'string', nullable: true, description: 'Optional project manager user ID' },
           teamId: { type: 'string', nullable: true },
+          clientId: { type: 'string', nullable: true, description: 'Optional client this project is built for' },
           budget: { type: 'string' },
           location: { type: 'string' },
+        },
+      },
+      CreateClientRequest: {
+        type: 'object',
+        required: ['name'],
+        properties: {
+          name: { type: 'string' },
+          contactPerson: { type: 'string' },
+          phone: { type: 'string' },
+          email: { type: 'string' },
+          address: { type: 'string' },
+          city: { type: 'string' },
+          state: { type: 'string' },
+          country: { type: 'string' },
+          zipCode: { type: 'string' },
+          gstNumber: { type: 'string' },
+          panNumber: { type: 'string' },
+          notes: { type: 'string' },
+          status: { type: 'string', enum: ['ACTIVE', 'INACTIVE'] },
         },
       },
       CreateTaskRequest: {
@@ -459,6 +489,13 @@ export const openApiSpec = {
       responses: { 200: { description: 'Backend health status' } },
     },
   },
+  '/v1/api/health': {
+    get: {
+      tags: ['Health'],
+      summary: 'API and database health check',
+      responses: { 200: { description: 'API and database status' } },
+    },
+  },
   '/v1/api/auth/signup': {
     post: {
       tags: ['Auth'],
@@ -508,6 +545,20 @@ export const openApiSpec = {
         content: { 'application/json': { schema: { $ref: '#/components/schemas/ChangePasswordRequest' } } },
       },
       responses: { 200: { description: 'Password changed' } },
+    },
+  },
+  '/v1/api/auth/change-user-password': {
+    put: {
+      tags: ['Auth'],
+      summary: 'Admin sets another user password',
+      description:
+        'Admin only. Sets a new password for a different user. Does not require the target user current password. Cannot be used to change the admin own password.',
+      security: bearerAuth,
+      requestBody: {
+        required: true,
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/ChangeUserPasswordRequest' } } },
+      },
+      responses: { 200: { description: 'User password changed' } },
     },
   },
   '/v1/api/auth/me': {
@@ -1632,6 +1683,51 @@ export const openApiSpec = {
         { name: 'endDate', in: 'query', required: false, schema: { type: 'string', format: 'date' } },
       ],
       responses: { 200: { description: 'Attendance grouped by date with summary counts' } },
+    },
+  },
+  '/v1/api/clients': {
+    post: {
+      tags: ['Clients'],
+      summary: 'Create client',
+      description: 'Requires create_clients. Client is the person or company a project is built for.',
+      security: bearerAuth,
+      requestBody: {
+        required: true,
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/CreateClientRequest' } } },
+      },
+      responses: { 201: { description: 'Client created' } },
+    },
+    get: {
+      tags: ['Clients'],
+      summary: 'List clients',
+      description: 'Requires view_clients. Optional filters: status, search.',
+      security: bearerAuth,
+      parameters: [
+        { name: 'status', in: 'query', schema: { type: 'string', enum: ['ACTIVE', 'INACTIVE'] } },
+        { name: 'search', in: 'query', schema: { type: 'string' } },
+      ],
+      responses: { 200: { description: 'Clients list' } },
+    },
+  },
+  '/v1/api/clients/{id}': {
+    get: {
+      tags: ['Clients'],
+      summary: 'Get client by ID',
+      description: 'Requires view_clients. Includes linked projects.',
+      security: bearerAuth,
+      parameters: [idParam],
+      responses: { 200: { description: 'Client details' } },
+    },
+    put: {
+      tags: ['Clients'],
+      summary: 'Update client',
+      description: 'Requires update_clients.',
+      security: bearerAuth,
+      parameters: [idParam],
+      requestBody: {
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/CreateClientRequest' } } },
+      },
+      responses: { 200: { description: 'Client updated' } },
     },
   },
   },

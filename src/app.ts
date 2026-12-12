@@ -10,7 +10,19 @@ dotenv.config();
 const app = express();
 
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175', 'https://main.dldx21wm9ykkk.amplifyapp.com', 'https://constructiongroupofcompanies.com', 'https://panel.constructiongroupofcompanies.com', 'https://constructiongroup.netlify.app'],
+  origin: [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://localhost:5175',
+    'https://main.dldx21wm9ykkk.amplifyapp.com',
+    'https://constructiongroupofcompanies.com',
+    'https://panel.constructiongroupofcompanies.com',
+    'https://constructiongroup.netlify.app',
+    'https://grinfosolutions.com',
+    'https://www.grinfosolutions.com',
+    'https://panel.grinfosolutions.com',
+    'https://app.grinfosolutions.com',
+  ],
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
   credentials: true, // allow cookies/auth headers if needed
 }));
@@ -25,6 +37,10 @@ setupSwagger(app);
 app.use(
   (authMiddleware as any).unless({
     path: [
+      { url: '/', methods: ['GET'] },
+      { url: '/api/health', methods: ['GET'] },
+      { url: /^\/api-docs/, methods: ['GET'] },
+      { url: '/api-docs.json', methods: ['GET'] },
       { url: '/v1/api/health', methods: ['GET'] },
       { url: '/v1/api/auth/login', methods: ['POST'] },
       { url: '/v1/api/auth/signup', methods: ['POST'] },
@@ -50,7 +66,11 @@ app.get("/api/health", (_, res) => {
 });
 
 app.get("/", (_, res) => {
-  res.status(200).json("🚀 API is running");
+  res.status(200).json({
+    message: "🚀 API is running",
+    swagger: "/api-docs",
+    openapi: "/api-docs.json",
+  });
 });
 
 export default app;

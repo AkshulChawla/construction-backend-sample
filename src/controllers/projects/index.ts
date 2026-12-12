@@ -12,9 +12,24 @@ export const createProject = async (req: AuthRequest, res: Response) => {
       endDate,
       managerId,
       teamId,
+      clientId,
       budget,
       location,
     } = req.body;
+
+    if (clientId) {
+      const client = await prisma.clients.findUnique({
+        where: { id: clientId },
+      });
+
+      if (!client) {
+        return error(res, 'Client not found', 404);
+      }
+
+      if (client.status !== 'ACTIVE') {
+        return error(res, 'Client must be ACTIVE to be attached to a project', 400);
+      }
+    }
 
     const projectId = await generateProjectId(name);
 
@@ -30,6 +45,7 @@ export const createProject = async (req: AuthRequest, res: Response) => {
         endDate,
         managerId,
         teamId,
+        clientId: clientId || null,
       },
     });
 
@@ -70,6 +86,15 @@ export const getMyProjects = async (req: AuthRequest, res: Response) => {
           select: {
             id: true,
             name: true,
+          },
+        },
+        client: {
+          select: {
+            id: true,
+            name: true,
+            contactPerson: true,
+            phone: true,
+            email: true,
           },
         },
         team: {
@@ -129,6 +154,15 @@ export const getAllProjects = async (req: AuthRequest, res: Response) => {
             name: true,
           },
         },
+        client: {
+          select: {
+            id: true,
+            name: true,
+            contactPerson: true,
+            phone: true,
+            email: true,
+          },
+        },
         team: {
           select: {
             id: true,
@@ -178,6 +212,20 @@ export const getAllProjects = async (req: AuthRequest, res: Response) => {
 export const updateProject = async (req: AuthRequest, res: Response) => {
   try {
     const data = req.body;
+
+    if (data.clientId) {
+      const client = await prisma.clients.findUnique({
+        where: { id: data.clientId },
+      });
+
+      if (!client) {
+        return error(res, 'Client not found', 404);
+      }
+
+      if (client.status !== 'ACTIVE') {
+        return error(res, 'Client must be ACTIVE to be attached to a project', 400);
+      }
+    }
 
     await prisma.projects.update({
       where: {

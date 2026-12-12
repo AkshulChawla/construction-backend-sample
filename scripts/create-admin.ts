@@ -32,6 +32,9 @@ const REQUIRED_PERMISSIONS = [
   'update_units',
   'delete_units',
   'manage_vendors',
+  'create_clients',
+  'view_clients',
+  'update_clients',
 ] as const;
 
 const WEAK_PASSWORDS = new Set([

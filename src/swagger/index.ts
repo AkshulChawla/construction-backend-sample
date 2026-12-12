@@ -7,6 +7,11 @@ export const setupSwagger = (app: Express) => {
     customSiteTitle: 'KGN Construction API',
     swaggerOptions: {
       persistAuthorization: true,
+      filter: true,
+      displayRequestDuration: true,
+      tryItOutEnabled: true,
+      tagsSorter: 'alpha',
+      operationsSorter: 'alpha',
     },
   }));
 

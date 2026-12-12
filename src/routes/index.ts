@@ -17,13 +17,19 @@ import inventoryRouter from "./inventory";
 import dashboardRouter from "./dashboard";
 import { attendanceRouter } from "./attendance";
 import { unitRouter } from "./units";
+import { clientRouter } from "./clients";
 
 export const router = Router();
 
 router.get("/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    res.status(200).json({ status: "ok", database: "connected" });
+    res.status(200).json({
+      status: "ok",
+      database: "connected",
+      swagger: "/api-docs",
+      openapi: "/api-docs.json",
+    });
   } catch {
     res.status(503).json({ status: "error", database: "disconnected" });
   }
@@ -46,3 +52,4 @@ router.use("/inventory", inventoryRouter);
 router.use("/dashboard", dashboardRouter);
 router.use("/attendance", attendanceRouter);
 router.use("/units", unitRouter);
+router.use("/clients", clientRouter);

@@ -1,0 +1,373 @@
+%% KGN Construction Management — Entity Relationship Diagram
+%% Source: current prisma/schema.prisma + migrations
+%% 26 Prisma models + implicit join table _TaskLabourAssignment
+%% Render with Mermaid (GitHub, mermaid.live, VS Code preview)
+
+erDiagram
+    User {
+        string id PK
+        string email UK
+        string name
+        string phone UK
+        string gender
+        string dateOfBirth "nullable"
+        Status status "default ACTIVE"
+        datetime createdAt
+        string roleId FK "nullable"
+    }
+
+    Auth {
+        string id PK
+        string userId FK_UK
+        string login UK
+        string password
+        string token "nullable"
+        LoginMethod loginWith "default EMAIL"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Role {
+        string id PK
+        string name UK
+        string description "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Permission {
+        string id PK
+        string name UK
+        string description "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    RolePermission {
+        string id PK
+        string roleId FK
+        string permissionId FK
+    }
+
+    labours {
+        string id PK
+        string name
+        string phone "nullable"
+        string email "nullable"
+        string_array skills
+        string experience "nullable"
+        Status status "default ACTIVE"
+        string addedbyId FK
+        datetime createdAt
+    }
+
+    Teams {
+        string id PK
+        string name
+        string description
+        string leadId FK
+        Status status "default ACTIVE"
+        string createdById FK
+        datetime createdAt
+    }
+
+    TeamPeoples {
+        string id PK
+        string teamId FK
+        string labourId FK
+    }
+
+    Clients {
+        string id PK
+        string name
+        string contactPerson "nullable"
+        string phone "nullable"
+        string email "nullable"
+        string address "nullable"
+        string city "nullable"
+        string state "nullable"
+        string country "nullable"
+        string zipCode "nullable"
+        string gstNumber "nullable"
+        string panNumber "nullable"
+        string notes "nullable"
+        Status status "default ACTIVE"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Projects {
+        string id PK
+        string createdById FK
+        string name
+        string budget
+        string location
+        string projectId UK
+        string teamId FK_UK "nullable"
+        string description
+        datetime startDate
+        datetime endDate
+        ProjectStatus status "default NOTSTARTED"
+        string managerId FK "nullable"
+        string clientId FK "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Tasks {
+        string id PK
+        string name
+        string description
+        datetime dueDate
+        Preiority priority "default LOW"
+        int taskProgress "default 0"
+        TaskStatus status "default NOTSTARTED"
+        string projectId FK
+        string_array attachments
+        string_array updates
+        string createdById "no FK"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    TaskLabourAssignment {
+        string A PK_FK "Tasks.id"
+        string B PK_FK "labours.id"
+    }
+
+    TaskUpdate {
+        string id PK
+        string taskId FK
+        datetime reportDate
+        string progressUpdate
+        string_array images
+        string createdById "nullable no FK"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    SubTasks {
+        string id PK
+        string taskId FK
+        string name
+        string description "nullable"
+        TaskStatus status "default NOTSTARTED"
+        int progress "default 0"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    MaterialRequest {
+        string id PK
+        string projectId FK
+        string requestedBy "no FK"
+        string title
+        string description "nullable"
+        MaterialReqStatus status "default PENDING"
+        Preiority priority "default MEDIUM"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    MaterialRequestItem {
+        string id PK
+        string materialRequestId FK
+        string itemName
+        float quantity
+        string unit
+        float estimatedCost "nullable"
+        string remarks "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    BOQ {
+        string id PK
+        string projectId FK
+        string fileName
+        string fileUrl
+        string uploadedById "nullable no FK"
+        BOQStatus status "default PENDING"
+        int tasksGenerated "default 0"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    ProjectFiles {
+        string id PK
+        string projectId FK
+        string fileName
+        string fileUrl
+        int fileSize
+        string mimeType
+        string uploadedById "nullable no FK"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Vendor {
+        string id PK
+        string name
+        string contactPerson "nullable"
+        string phone "nullable"
+        string email "nullable"
+        string address "nullable"
+        string city "nullable"
+        string state "nullable"
+        string country "nullable"
+        string zipCode "nullable"
+        string gstNumber "nullable"
+        string panNumber "nullable"
+        VendorStatus status "default ACTIVE"
+        VendorApprovalStatus approvalStatus "default PENDING"
+        float rating "nullable"
+        string notes "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    PurchaseOrder {
+        string id PK
+        string poNumber UK
+        string materialRequestId FK
+        string vendorId FK "nullable"
+        string vendorName "nullable"
+        string vendorContact "nullable"
+        string vendorEmail "nullable"
+        string vendorAddress "nullable"
+        PurchaseOrderStatus status "default APPROVED"
+        float totalAmount "default 0"
+        string notes "nullable"
+        datetime expectedDelivery "nullable"
+        string createdById "nullable no FK"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    PurchaseOrderItem {
+        string id PK
+        string purchaseOrderId FK
+        string itemName
+        string description "nullable"
+        float quantity
+        string unit
+        float unitPrice
+        float totalPrice
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    GRN {
+        string id PK
+        string grnNumber UK
+        string purchaseOrderId FK
+        datetime receivedDate
+        string receivedBy "no FK"
+        GRNStatus status "default PENDING"
+        string remarks "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    GRNItem {
+        string id PK
+        string grnId FK
+        string purchaseOrderItemId FK
+        float orderedQuantity
+        float receivedQuantity
+        float damagedQuantity "default 0"
+        float pendingQuantity
+        string remarks "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    InventoryItem {
+        string id PK
+        string name UK
+        string unit "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    StockMovement {
+        string id PK
+        string projectId FK
+        string inventoryItemId FK
+        MovementType type
+        float quantity
+        string referenceType
+        string referenceId "nullable"
+        string unit "nullable"
+        string notes "nullable"
+        string createdById "nullable no FK"
+        datetime createdAt
+    }
+
+    Unit {
+        string id PK
+        string name UK
+        Status status "default ACTIVE"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Attendance {
+        string id PK
+        string projectId FK
+        string labourId FK
+        date date
+        AttendanceStatus status
+        string description "nullable"
+        string markedById "nullable no FK"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    %% Identity and access
+    User ||--o| Auth : "has credentials"
+    Role ||--o{ User : "assigned to"
+    Role ||--o{ RolePermission : "grants"
+    Permission ||--o{ RolePermission : "granted via"
+
+    %% Workforce and teams
+    User ||--o{ labours : "addedbyId"
+    User ||--o{ Teams : "leadId"
+    User ||--o{ Teams : "createdById"
+    Teams ||--o{ TeamPeoples : "members"
+    labours ||--o{ TeamPeoples : "in team"
+
+    %% Projects
+    User ||--o{ Projects : "createdById"
+    User ||--o{ Projects : "managerId"
+    Clients ||--o{ Projects : "clientId"
+    Teams ||--o| Projects : "teamId unique"
+
+    %% Tasks
+    Projects ||--o{ Tasks : "projectId"
+    Tasks ||--o{ TaskLabourAssignment : "A"
+    labours ||--o{ TaskLabourAssignment : "B"
+    Tasks ||--o{ TaskUpdate : "taskId cascade"
+    Tasks ||--o{ SubTasks : "taskId cascade"
+
+    %% Files and BOQ
+    Projects ||--o{ BOQ : "projectId"
+    Projects ||--o{ ProjectFiles : "projectId"
+
+    %% Procurement
+    Projects ||--o{ MaterialRequest : "projectId"
+    MaterialRequest ||--o{ MaterialRequestItem : "cascade"
+    MaterialRequest ||--o{ PurchaseOrder : "materialRequestId"
+    Vendor ||--o{ PurchaseOrder : "vendorId"
+    PurchaseOrder ||--o{ PurchaseOrderItem : "cascade"
+    PurchaseOrder ||--o{ GRN : "purchaseOrderId"
+    GRN ||--o{ GRNItem : "cascade"
+    PurchaseOrderItem ||--o{ GRNItem : "purchaseOrderItemId"
+
+    %% Inventory ledger
+    Projects ||--o{ StockMovement : "projectId"
+    InventoryItem ||--o{ StockMovement : "inventoryItemId"
+
+    %% Attendance
+    Projects ||--o{ Attendance : "projectId"
+    labours ||--o{ Attendance : "labourId"
